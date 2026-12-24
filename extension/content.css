@@ -61,3 +61,17 @@
 .lco-clear-button[data-state="error"] {
   background: #a32626;
 }
+
+/*
+ * YouTube auto-translates chat: #message holds the translation and the original
+ * is only revealed on hover (#hover-message). Always show the original, which is
+ * also what comment-extractor.js posts. Deleted rows keep YouTube's own styling.
+ */
+yt-live-chat-text-message-renderer[has-hover-message]:not([is-deleted]) #message,
+yt-live-chat-text-message-renderer[has-hover-message]:not([is-deleted]) #message-prefix-icon-container {
+  display: none !important;
+}
+
+yt-live-chat-text-message-renderer[has-hover-message]:not([is-deleted]) #hover-message {
+  display: inline !important;
+}

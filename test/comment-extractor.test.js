@@ -107,12 +107,12 @@ test("extracts plain author, message, and avatar URL from a chat row", () => {
   );
 });
 
-test("prefers YouTube hover-message text when it is available", () => {
+test("posts the original (hover-message) text when YouTube shows a translation", () => {
   assert.equal(
     extractComment(
       fakeRow({
         authorName: "@HappyDeveloper",
-        message: "Original untranslated message",
+        message: "Hello, test message",
         hoverMessage: "سلام پیام تستی",
       }),
     ).message,
