@@ -35,7 +35,7 @@ public class StaticRoutesTests
         var html = await response.Content.ReadAsStringAsync();
         Assert.Contains("comment-card", html);
         Assert.Contains(@"<html lang=""en"" dir=""rtl"">", html);
-        Assert.Matches(@"id=""comment-card""[^>]+dir=""rtl""", html);
+        Assert.Matches(@"class=""comment-card""[^>]+dir=""rtl""", html);
         Assert.Matches(@"class=""author-name""[^>]+dir=""rtl""", html);
     }
 

@@ -9,34 +9,69 @@
     <script src="/assets/overlay.js" defer></script>
   </head>
   <body dir="rtl">
-    <main class="overlay-stage" aria-live="polite">
-      <section class="comment-card" id="comment-card" dir="rtl" hidden>
-        <svg class="card-edge" aria-hidden="true">
-          <defs>
-            <linearGradient id="edge-gradient" x1="1" y1="0" x2="0" y2="1">
-              <stop class="edge-stop-start" offset="0"></stop>
-              <stop class="edge-stop-end" offset="1"></stop>
-            </linearGradient>
-          </defs>
-          <rect class="edge-base"></rect>
-          <rect class="edge-trace" pathLength="1"></rect>
-        </svg>
-      </section>
+    <main class="overlay-stage" id="stage" aria-live="polite">
       <canvas class="effects" id="effects" aria-hidden="true" hidden></canvas>
     </main>
 
-    <!-- One of these per message. During a recompile the old and new copies overlap in the card. -->
-    <template id="card-content">
-      <div class="card-content">
-        <div class="identity">
-          <div class="avatar-shell" aria-hidden="true">
+    <!-- One of these per message. overlay.js fills it in and draws the frame to fit. -->
+    <template id="card-template">
+      <section class="comment-card" dir="rtl">
+        <svg class="frame" aria-hidden="true">
+          <defs>
+            <linearGradient id="frame-fill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#1b1a2b"></stop>
+              <stop offset="1" stop-color="#0b0c14"></stop>
+            </linearGradient>
+            <linearGradient id="frame-edge" x1="0" y1="0" x2="1" y2="1">
+              <stop class="edge-from" offset="0"></stop>
+              <stop class="edge-to" offset="1"></stop>
+            </linearGradient>
+            <pattern id="frame-dots" width="22" height="22" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r="1.1" fill="#ffffff" fill-opacity="0.07"></circle>
+            </pattern>
+            <clipPath id="status-clip"><path class="status-shape"></path></clipPath>
+          </defs>
+          <path class="frame-body frame-shape"></path>
+          <path class="frame-dots frame-shape"></path>
+          <g clip-path="url(#status-clip)">
+            <rect class="status-track"></rect>
+            <rect class="status-progress"></rect>
+          </g>
+          <path class="frame-edge frame-shape"></path>
+          <path class="flat-brace flat-brace-left"></path>
+          <path class="flat-brace flat-brace-right"></path>
+        </svg>
+
+        <div class="avatar" aria-hidden="true">
+          <div class="avatar-face">
             <span class="avatar-fallback"></span>
             <img class="avatar-image" alt="">
           </div>
-          <div class="author-name" dir="rtl"></div>
         </div>
-        <div class="message-text" dir="auto"></div>
-      </div>
+
+        <header class="tab">
+          <span class="author-name" dir="rtl"></span>
+          <span class="tab-prompt" aria-hidden="true">&gt;_</span>
+          <span class="tab-dot" aria-hidden="true"></span>
+        </header>
+
+        <div class="code-line" dir="ltr" aria-hidden="true"></div>
+
+        <div class="editor">
+          <div class="gutter" aria-hidden="true"></div>
+          <div class="message-text" dir="auto"></div>
+        </div>
+
+        <footer class="status" dir="ltr" aria-hidden="true">
+          <span class="status-build">
+            <span class="status-busy"></span>
+            <span class="status-done"></span>
+          </span>
+          <span class="status-position"></span>
+          <span>UTF-8</span>
+          <span class="status-direction"></span>
+        </footer>
+      </section>
     </template>
   </body>
 </html>

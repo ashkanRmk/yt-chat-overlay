@@ -24,11 +24,11 @@ Open `http://127.0.0.1:3000/` to copy the OBS Browser Source URL, type manual me
 
 ### Overlay (OBS browser source)
 
-`http://127.0.0.1:3000/overlay` renders the selected comment as an animated lower-third card. Code symbols fly in and assemble into the card, break into the next message when you show another one, and scatter when you clear it. Between messages nothing is drawn. If WebGL is unavailable or too slow, or the system asks for reduced motion, a simple HTML animation is used instead. The dark background here is only a placeholder to show contrast; in OBS the overlay is transparent and composites straight over your live video.
+`http://127.0.0.1:3000/overlay` renders the selected comment as a code editor window held between two 3D braces. Code symbols gather into a shut `{}`, the braces slide open, and the message is typed out while the status bar builds. Showing another message shuts and reopens the braces; clearing bursts them into symbols. A new request during an animation speeds up the rest of it. Between messages nothing is drawn. If WebGL is unavailable or too slow, or the system asks for reduced motion, a simple HTML animation is used instead. The dark background here is only a placeholder to show contrast; in OBS the overlay is transparent and composites straight over your live video.
 
 ![Overlay lower-third card with a Persian comment over a placeholder background](docs/screenshots/overlay.png)
 
-![Code symbols assembling into the card as a message appears](docs/screenshots/overlay-compile.png)
+![The braces opening while a message is typed out](docs/screenshots/overlay-compile.png)
 
 ## Run
 
@@ -60,7 +60,7 @@ Click `Show` on a regular YouTube text chat row to display it. Click another `Sh
 
 ## Manual Messages
 
-The control page has a "Manual message" box: type any text and click `Show on Overlay`. Manual messages render on the overlay without the avatar and username, in cyan instead of violet.
+The control page has a "Manual message" box: type any text and click `Show on Overlay`. Manual messages render on the overlay without the avatar and username, under a `>_` tab and in cyan instead of violet.
 
 ## Test Messages
 
