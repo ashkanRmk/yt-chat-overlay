@@ -7,20 +7,18 @@
 }
 
 :root {
-  --ink: #0a0c12;
-  --slate: #181b23;
-  --text: #f4f6fb;
-  --muted: rgba(228, 232, 242, 0.6);
-  --accent: #8a6bff;
-  --accent-indigo: #5b63f5;
-  --accent-grad: linear-gradient(135deg, #9b7cff 0%, #5b63f5 100%);
-  --accent-glow: rgba(124, 96, 255, 0.45);
-  --hairline: rgba(255, 255, 255, 0.12);
-  --sheen: rgba(255, 255, 255, 0.06);
+  /* One design pixel at 1920 wide, so the overlay looks the same in any source size. */
+  --u: max(0.5px, calc(100vw / 1920));
+  --text: #f5f6fb;
+  --author: #c9c3ee;
 }
 
 * {
   box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 html,
@@ -40,260 +38,205 @@ body {
 .overlay-stage {
   block-size: 100vh;
   inline-size: 100vw;
+  pointer-events: none;
   position: relative;
 }
 
-/*
- * The card is now just a transparent positioning column, pinned to the
- * lower-third leading edge. The two children (identity pill + message panel)
- * carry every visual and animate independently off the shared .is-visible flag.
- */
-.comment-card {
-  align-items: flex-start;
-  bottom: 11vh;
-  color: var(--text);
-  direction: rtl;
-  display: flex;
-  flex-direction: column;
-  inline-size: min(56vw, 1080px);
-  left: 7.2vw;
-  pointer-events: none;
+.effects {
+  block-size: 100%;
+  inline-size: 100%;
+  inset: 0;
   position: absolute;
 }
 
-/* ---------- Beat 1: identity pill (avatar + username) ---------- */
+/*
+ * The resting look only: overlay.js animates every entrance and exit. OBS
+ * composites this page over the video outside the DOM, so there is nothing for
+ * backdrop-filter to blur; the wide dark halo is what keeps the card legible
+ * over busy footage.
+ */
+.comment-card {
+  --accent: #9b7cff;
+  --accent-end: #5b63f5;
+
+  background:
+    radial-gradient(
+      calc(420 * var(--u)) calc(200 * var(--u)) at 100% 0,
+      color-mix(in srgb, var(--accent) 20%, transparent),
+      transparent
+    ),
+    linear-gradient(160deg, rgba(20, 21, 32, 0.95) 0%, rgba(9, 10, 16, 0.95) 100%);
+  border-radius: calc(10 * var(--u));
+  bottom: 11vh;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 calc(10 * var(--u)) calc(28 * var(--u)) rgba(0, 0, 0, 0.36),
+    0 0 calc(26 * var(--u)) color-mix(in srgb, var(--accent-end) 26%, transparent),
+    0 0 calc(64 * var(--u)) calc(16 * var(--u)) rgba(0, 0, 0, 0.34);
+  color: var(--text);
+  left: 7.2vw;
+  overflow: hidden;
+  position: absolute;
+  transform-origin: 50% 100%;
+}
+
+.comment-card.is-manual {
+  --accent: #56d9ff;
+  --accent-end: #3b8cf5;
+}
+
+.card-edge {
+  block-size: 100%;
+  inline-size: 100%;
+  inset: 0;
+  position: absolute;
+}
+
+.card-edge rect {
+  fill: none;
+  height: calc(100% - 2 * var(--u));
+  rx: calc(9 * var(--u));
+  stroke-width: calc(2 * var(--u));
+  width: calc(100% - 2 * var(--u));
+  x: var(--u);
+  y: var(--u);
+}
+
+.edge-base {
+  stroke: rgba(255, 255, 255, 0.1);
+}
+
+.edge-trace {
+  stroke: url("#edge-gradient");
+  stroke-dasharray: 1;
+}
+
+.edge-stop-start,
+.edge-stop-end {
+  transition: stop-color 300ms ease;
+}
+
+.edge-stop-start {
+  stop-color: var(--accent);
+}
+
+.edge-stop-end {
+  stop-color: var(--accent-end);
+}
+
+/* Pinned to the corner the card grows from, so it holds still while the card resizes. */
+.card-content {
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(14 * var(--u));
+  inline-size: max-content;
+  left: 0;
+  max-inline-size: 56vw;
+  min-inline-size: calc(240 * var(--u));
+  padding: calc(22 * var(--u)) calc(30 * var(--u)) calc(24 * var(--u));
+  position: absolute;
+}
+
 .identity {
   align-items: center;
-  background: linear-gradient(180deg, rgba(30, 34, 44, 0.88) 0%, rgba(24, 27, 35, 0.82) 100%);
-  -webkit-backdrop-filter: blur(14px) saturate(125%);
-  backdrop-filter: blur(14px) saturate(125%);
-  border: 1px solid var(--hairline);
-  border-radius: 999px;
-  box-shadow:
-    inset 0 1px 0 var(--sheen),
-    0 2px 8px rgba(0, 0, 0, 0.35),
-    0 12px 30px rgba(0, 0, 0, 0.3),
-    0 0 44px 14px rgba(0, 0, 0, 0.34);
+  align-self: flex-start;
   display: flex;
-  gap: 16px;
+  gap: calc(14 * var(--u));
   max-inline-size: 100%;
-  padding-block: 8px;
-  padding-inline: 8px 26px;
-  position: relative;
-  z-index: 2;
+}
 
-  opacity: 0;
-  transform: translateY(14px) scale(0.94);
-  transform-origin: 100% 100%;
-  transition: opacity 180ms ease, transform 190ms ease;
-  transition-delay: 20ms; /* exit: pill leaves a touch after the message */
+.is-manual > .identity {
+  display: none;
 }
 
 .avatar-shell {
   align-items: center;
-  background: #2a2f3a;
-  border-radius: 50%;
-  block-size: 56px;
-  box-shadow:
-    0 0 0 2px var(--slate),
-    0 0 0 4px var(--accent),
-    0 0 20px var(--accent-glow);
+  background: #2a2740;
+  block-size: calc(48 * var(--u));
+  border-radius: calc(8 * var(--u));
   color: var(--text);
   display: flex;
   flex: none;
-  font-size: 22px;
-  font-weight: 900;
-  inline-size: 56px;
+  font-size: calc(19 * var(--u));
+  font-weight: 800;
+  inline-size: calc(48 * var(--u));
   justify-content: center;
   overflow: hidden;
+  position: relative;
 }
 
-#avatar-image {
+.avatar-image {
   block-size: 100%;
-  display: none;
   inline-size: 100%;
+  inset: 0;
   object-fit: cover;
-}
-
-.avatar-shell.has-image #avatar-image {
-  display: block;
-}
-
-.avatar-shell.has-image .avatar-fallback {
-  display: none;
+  position: absolute;
 }
 
 .author-name {
-  color: var(--text);
-  font-size: 25px;
-  font-weight: 700;
-  line-height: 1.15;
-  max-inline-size: 46vw;
+  color: var(--author);
+  font-size: calc(24 * var(--u));
+  font-weight: 600;
+  line-height: 1.4;
   overflow: hidden;
-  text-align: start;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* ---------- Beat 2: message panel ---------- */
-.message-panel {
-  background: linear-gradient(160deg, rgba(15, 18, 26, 0.86) 0%, rgba(9, 11, 17, 0.82) 100%);
-  -webkit-backdrop-filter: blur(16px) saturate(125%);
-  backdrop-filter: blur(16px) saturate(125%);
-  border: 1px solid var(--hairline);
-  border-radius: 18px;
-  /*
-   * The last, wide+spread layer is a soft dark halo that hugs the panel's
-   * rounded shape and dissolves into the footage — this replaces the old
-   * rectangular scrim, giving legibility over busy video with no hard edges.
-   */
-  box-shadow:
-    inset 0 1px 0 var(--sheen),
-    0 0 0 1px var(--hairline),
-    0 8px 24px rgba(0, 0, 0, 0.32),
-    0 26px 64px rgba(0, 0, 0, 0.42),
-    0 0 70px 26px rgba(0, 0, 0, 0.42);
-  margin-block-start: -14px; /* tuck under the pill for layered depth */
-  max-inline-size: 100%;
-  min-block-size: 96px;
-  padding: 34px 32px 24px;
-  position: relative;
-  z-index: 1;
-
-  opacity: 0;
-  transform: translateY(18px) scale(0.985);
-  transform-origin: 100% 0;
-  transition: opacity 170ms ease, transform 180ms ease;
-  transition-delay: 0ms; /* exit: message leaves first */
-}
-
-/* Accent spine drawn along the leading (inline-start) edge. */
-.spine {
-  background: var(--accent-grad);
-  border-radius: 999px;
-  box-shadow: 0 0 14px var(--accent-glow);
-  inline-size: 6px;
-  inset-block: 18px;
-  inset-inline-start: 0;
-  position: absolute;
-
-  transform: scaleY(0);
-  transition: transform 150ms ease;
-  transition-delay: 0ms;
-}
-
 .message-text {
-  color: var(--text);
-  display: -webkit-box;
-  font-size: 40px;
+  --message-size: 40;
+
+  font-size: calc(var(--message-size) * var(--u));
   font-weight: 700;
-  line-height: 1.2;
-  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
-  max-block-size: 150px;
-  overflow: hidden;
+  line-height: 1.4;
   overflow-wrap: anywhere;
+  padding-inline-end: 0.65em; /* room for the cursor */
   text-align: start;
+  text-wrap: balance;
+}
+
+.message-text.is-clamped {
+  display: -webkit-box;
+  overflow: hidden;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 4;
 }
 
 /*
- * Orchestrated entrance. The destination state (.is-visible) supplies the
- * lush timing + staggered delays; removing the class falls back to the fast
- * base transitions above, so the swap completes inside overlay.js's 220ms
- * FADE_OUT_MS without a mid-swap flicker.
+ * Words must stay plain inline boxes: inline-block would isolate each one and
+ * scramble the order of mixed Persian/English text. `top` still moves them.
  */
-.comment-card.is-visible .identity {
-  opacity: 1;
-  transform: none;
-  transition: opacity 300ms ease, transform 420ms cubic-bezier(0.34, 1.3, 0.5, 1);
-  transition-delay: 60ms; /* enter: pill first */
+.word {
+  position: relative;
 }
 
-.comment-card.is-visible .spine {
-  transform: scaleY(1);
-  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: 160ms; /* enter: spine draws in mid-sequence */
+/* Takes no width, so it can never wrap onto a line of its own. */
+.cursor {
+  display: inline-block;
+  inline-size: 0;
+  position: relative;
 }
 
-.comment-card.is-visible .message-panel {
-  opacity: 1;
-  transform: none;
-  transition: opacity 360ms ease, transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: 200ms; /* enter: message unfurls after the pill */
+.cursor::after {
+  animation: blink 1.1s steps(1) infinite;
+  background: var(--accent);
+  block-size: 0.86em;
+  bottom: -0.1em;
+  content: "";
+  inline-size: 0.4em;
+  inset-inline-start: 0.2em;
+  position: absolute;
 }
 
-/*
- * Manual messages (typed by the operator, no YouTube author) hide the
- * identity pill entirely, so the message panel loses its pill tuck and the
- * entrance no longer waits for a pill that never appears.
- */
-.comment-card.is-manual .identity {
-  display: none;
-}
-
-.comment-card.is-manual .message-panel {
-  margin-block-start: 0;
-  padding-block-start: 26px;
-}
-
-.comment-card.is-manual.is-visible .spine {
-  transition-delay: 120ms;
-}
-
-.comment-card.is-manual.is-visible .message-panel {
-  transition-delay: 40ms;
-}
-
-@media (max-width: 900px) {
-  .comment-card {
-    bottom: 8vh;
-    inline-size: calc(100vw - 32px);
-    left: 16px;
-  }
-
-  .identity {
-    gap: 12px;
-    padding-inline: 6px 18px;
-  }
-
-  .avatar-shell {
-    block-size: 44px;
-    font-size: 18px;
-    inline-size: 44px;
-  }
-
-  .author-name {
-    font-size: 18px;
-    max-inline-size: 60vw;
-  }
-
-  .message-panel {
-    border-radius: 14px;
-    margin-block-start: -12px;
-    padding: 26px 20px 18px;
-  }
-
-  .comment-card.is-manual .message-panel {
-    margin-block-start: 0;
-    padding-block-start: 20px;
-  }
-
-  .message-text {
-    font-size: 26px;
-    max-block-size: 96px;
+@keyframes blink {
+  50% {
+    opacity: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .identity,
-  .message-panel,
-  .spine,
-  .comment-card.is-visible .identity,
-  .comment-card.is-visible .message-panel,
-  .comment-card.is-visible .spine {
-    transform: none;
-    transition: opacity 120ms ease;
-    transition-delay: 0ms;
+  .cursor::after {
+    animation: none;
   }
 }

@@ -12,7 +12,7 @@ The pieces only ever talk over `http://127.0.0.1:3000`. Nothing leaves the machi
 
 1. **Chrome extension** (`extension/`, MV3) is injected into `studio.youtube.com/live_chat*`. It adds a **Show** button to every chat row plus a floating **Clear** button, then `POST`s the selected comment to the local server. It never talks to the overlay directly.
 2. **Backend server** (`src/`) is a tiny .NET 10 minimal-API app on Kestrel. It sanitizes and stores exactly one `currentComment` in memory — the last one shown — serves the overlay/control pages and extension files, and broadcasts every show/clear to all connected clients over a WebSocket at `/ws` (new clients get the current comment on connect).
-3. **Overlay page** (`public/overlay.html`) is the OBS browser source; it connects to `/ws` and cross-fades between comments. The **control page** (`public/index.html`) is the operator dashboard: live preview, Clear button, a manual-message box, and a "Test messages" fixture panel.
+3. **Overlay page** (`public/overlay.html`) is the OBS browser source; it connects to `/ws` and shows each comment on an animated card, with three.js effects. The **control page** (`public/index.html`) is the operator dashboard: live preview, Clear button, a manual-message box, and a "Test messages" fixture panel.
 
 ## Screenshots
 
@@ -24,9 +24,11 @@ Open `http://127.0.0.1:3000/` to copy the OBS Browser Source URL, type manual me
 
 ### Overlay (OBS browser source)
 
-`http://127.0.0.1:3000/overlay` renders the selected comment as an animated lower-third card — an identity pill (avatar + name) above a message panel with an accent spine. The dark background here is only a placeholder to show contrast; in OBS the overlay is transparent and composites straight over your live video.
+`http://127.0.0.1:3000/overlay` renders the selected comment as an animated lower-third card. Code symbols fly in and assemble into the card, break into the next message when you show another one, and scatter when you clear it. Between messages nothing is drawn. If WebGL is unavailable or too slow, or the system asks for reduced motion, a simple HTML animation is used instead. The dark background here is only a placeholder to show contrast; in OBS the overlay is transparent and composites straight over your live video.
 
 ![Overlay lower-third card with a Persian comment over a placeholder background](docs/screenshots/overlay.png)
+
+![Code symbols assembling into the card as a message appears](docs/screenshots/overlay-compile.png)
 
 ## Run
 
@@ -54,11 +56,11 @@ Add a Browser Source:
 - Height: `1080`
 - Background: transparent
 
-Click `Show` on a regular YouTube text chat row to display it. Click another `Show` to replace it, or `Clear` to fade it out.
+Click `Show` on a regular YouTube text chat row to display it. Click another `Show` to replace it, or `Clear` to remove it. After updating the overlay files, refresh the source in OBS. If the 3D effects don't appear, check that browser source hardware acceleration is enabled in OBS's advanced settings.
 
 ## Manual Messages
 
-The control page has a "Manual message" box: type any text and click `Show on Overlay`. Manual messages render on the overlay without the avatar/username pill — message text only.
+The control page has a "Manual message" box: type any text and click `Show on Overlay`. Manual messages render on the overlay without the avatar and username, in cyan instead of violet.
 
 ## Test Messages
 

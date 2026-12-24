@@ -36,7 +36,7 @@ public class StaticRoutesTests
         Assert.Contains("comment-card", html);
         Assert.Contains(@"<html lang=""en"" dir=""rtl"">", html);
         Assert.Matches(@"id=""comment-card""[^>]+dir=""rtl""", html);
-        Assert.Matches(@"id=""author-name""[^>]+dir=""rtl""", html);
+        Assert.Matches(@"class=""author-name""[^>]+dir=""rtl""", html);
     }
 
     [Fact]
@@ -78,6 +78,21 @@ public class StaticRoutesTests
         var overlayCssText = await overlayCss.Content.ReadAsStringAsync();
         Assert.Matches(@"font-family:\s*""Vazir""", overlayCssText);
         Assert.Matches(@"direction:\s*rtl", overlayCssText);
+    }
+
+    [Theory]
+    [InlineData("/assets/overlay-effects.js")]
+    [InlineData("/assets/vendor/three/three.module.js")]
+    [InlineData("/assets/vendor/three/three.core.js")]
+    public async Task Serves_overlay_effects_modules_as_javascript(string path)
+    {
+        using var factory = new WebApplicationFactory<Program>();
+        var client = factory.CreateClient();
+
+        // Browsers refuse to run a module that is not served with a JavaScript content type.
+        var response = await client.GetAsync(path);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("text/javascript", response.Content.Headers.ContentType!.MediaType);
     }
 
     [Fact]

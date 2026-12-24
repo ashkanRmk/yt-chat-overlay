@@ -10,19 +10,33 @@
   </head>
   <body dir="rtl">
     <main class="overlay-stage" aria-live="polite">
-      <section class="comment-card" id="comment-card" aria-hidden="true" dir="rtl">
+      <section class="comment-card" id="comment-card" dir="rtl" hidden>
+        <svg class="card-edge" aria-hidden="true">
+          <defs>
+            <linearGradient id="edge-gradient" x1="1" y1="0" x2="0" y2="1">
+              <stop class="edge-stop-start" offset="0"></stop>
+              <stop class="edge-stop-end" offset="1"></stop>
+            </linearGradient>
+          </defs>
+          <rect class="edge-base"></rect>
+          <rect class="edge-trace" pathLength="1"></rect>
+        </svg>
+      </section>
+      <canvas class="effects" id="effects" aria-hidden="true" hidden></canvas>
+    </main>
+
+    <!-- One of these per message. During a recompile the old and new copies overlap in the card. -->
+    <template id="card-content">
+      <div class="card-content">
         <div class="identity">
           <div class="avatar-shell" aria-hidden="true">
-            <img id="avatar-image" alt="">
-            <div class="avatar-fallback" id="avatar-fallback"></div>
+            <span class="avatar-fallback"></span>
+            <img class="avatar-image" alt="">
           </div>
-          <div class="author-name" id="author-name" dir="rtl"></div>
+          <div class="author-name" dir="rtl"></div>
         </div>
-        <div class="message-panel">
-          <span class="spine" aria-hidden="true"></span>
-          <div class="message-text" id="message-text" dir="auto"></div>
-        </div>
-      </section>
-    </main>
+        <div class="message-text" dir="auto"></div>
+      </div>
+    </template>
   </body>
 </html>
