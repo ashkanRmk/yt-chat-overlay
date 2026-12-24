@@ -21,6 +21,20 @@ public class StaticRoutesTests
         Assert.Contains("yt-live-chat-text-message-renderer", html);
         Assert.Contains(@"id=""fixture-items""", html);
         Assert.Contains(@"id=""manual-form""", html);
+        Assert.Contains(@"id=""chat-form""", html);
+    }
+
+    [Theory]
+    [InlineData("/chat", "id=\"commits\"")]
+    [InlineData("/assets/youtube-chat.css", "yt-live-chat-text-message-renderer")]
+    public async Task Serves_the_live_chat_stream(string path, string expected)
+    {
+        using var factory = new WebApplicationFactory<Program>();
+        var client = factory.CreateClient();
+
+        var response = await client.GetAsync(path);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains(expected, await response.Content.ReadAsStringAsync());
     }
 
     [Fact]

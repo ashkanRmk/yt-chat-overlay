@@ -51,6 +51,48 @@
           <p class="status-line" id="manual-status" role="status"></p>
         </form>
 
+        <form class="panel chat-panel" id="chat-form" aria-label="Live chat stream">
+          <div class="field">
+            <label for="chat-link">Live chat stream: paste your chat popup link</label>
+            <div class="input-row">
+              <input id="chat-link" name="chat-link" autocomplete="off" spellcheck="false"
+                     placeholder="https://studio.youtube.com/live_chat?is_popout=1&amp;v=…">
+              <select id="chat-side" aria-label="Side of the screen">
+                <option value="left">Left side</option>
+                <option value="right">Right side</option>
+              </select>
+            </div>
+          </div>
+          <div class="button-row">
+            <button class="primary-button" type="submit">Get OBS URL</button>
+            <button type="button" id="open-chat-demo">Preview with samples</button>
+          </div>
+          <p class="status-line" id="chat-status" role="status"></p>
+
+          <div class="chat-result" id="chat-result" hidden>
+            <div class="field">
+              <label for="chat-url">OBS Browser Source URL (1920 × 1080)</label>
+              <div class="input-row">
+                <input id="chat-url" readonly>
+                <button type="button" id="copy-chat">Copy</button>
+                <button type="button" id="open-chat">Open</button>
+              </div>
+            </div>
+            <details class="chat-css">
+              <summary>Or style YouTube's own chat popup</summary>
+              <p class="muted">Works in OBS without this app. Use the link as a browser source (800 × 1080) and paste the CSS into its Custom CSS box.</p>
+              <div class="field">
+                <label for="popup-url">YouTube popup URL</label>
+                <div class="input-row">
+                  <input id="popup-url" readonly>
+                  <button type="button" id="copy-popup">Copy</button>
+                  <button type="button" id="copy-chat-css">Copy CSS</button>
+                </div>
+              </div>
+            </details>
+          </div>
+        </form>
+
         <section class="panel preview-panel" aria-label="Current overlay comment">
           <h2>Current Comment</h2>
           <div class="preview-card is-empty" id="preview-card" dir="auto">

@@ -25,6 +25,7 @@ body {
 
 button,
 input,
+select,
 textarea {
   font: inherit;
 }
@@ -113,11 +114,13 @@ h2 {
 }
 
 .obs-panel,
-.manual-panel {
+.manual-panel,
+.chat-panel {
   grid-column: 1;
 }
 
 .preview-panel {
+  align-self: start;
   grid-column: 2;
   grid-row: 1 / span 3;
 }
@@ -144,11 +147,13 @@ label {
   grid-template-columns: minmax(0, 1fr) auto;
 }
 
-.obs-panel .input-row {
+.obs-panel .input-row,
+.chat-result .input-row {
   grid-template-columns: minmax(0, 1fr) auto auto;
 }
 
 input,
+select,
 textarea {
   background: #fbfcfd;
   border: 1px solid var(--border);
@@ -167,6 +172,7 @@ textarea {
 }
 
 input:focus,
+select:focus,
 textarea:focus {
   border-color: #2f6fed;
   box-shadow: 0 0 0 3px rgba(47, 111, 237, 0.16);
@@ -228,6 +234,26 @@ button:disabled {
 
 .status-line.is-error {
   color: #a32626;
+}
+
+.chat-result {
+  border-block-start: 1px solid var(--border);
+  margin-block-start: 12px;
+  padding-block-start: 16px;
+}
+
+.chat-css {
+  margin-block-start: 16px;
+}
+
+.chat-css summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.chat-css .field {
+  margin-block-start: 12px;
 }
 
 .preview-card {

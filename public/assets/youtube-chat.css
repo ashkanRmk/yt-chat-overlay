@@ -1,0 +1,417 @@
+/*
+ * Custom CSS for YouTube's own chat popup in OBS: the look of /chat, without
+ * this app running. Paste all of it into the "Custom CSS" box of a browser
+ * source that opens https://www.youtube.com/live_chat?is_popout=1&v=VIDEO_ID
+ *
+ * YouTube can rename its elements at any time; /chat does not depend on them.
+ */
+@import url("https://fonts.googleapis.com/css2?family=Vazirmatn:wght@600;700;800&display=swap");
+
+/* ---------- Settings ---------- */
+
+:root {
+  --u: 1px; /* size: 1.5px makes everything 50% larger */
+  --keep: 60s; /* how long a message stays */
+}
+
+/* ---------- Only the messages, on nothing ---------- */
+
+html,
+body,
+yt-live-chat-app,
+yt-live-chat-renderer,
+yt-live-chat-item-list-renderer,
+#contents.yt-live-chat-renderer,
+#chat.yt-live-chat-renderer {
+  background: transparent !important;
+}
+
+yt-live-chat-header-renderer,
+yt-live-chat-banner-manager,
+yt-live-chat-docked-message,
+yt-live-chat-viewer-engagement-message-renderer,
+yt-live-chat-mode-change-message-renderer,
+yt-live-chat-placeholder-item-renderer,
+#ticker.yt-live-chat-renderer,
+#separator.yt-live-chat-renderer,
+#panel-pages.yt-live-chat-renderer,
+#action-panel.yt-live-chat-renderer,
+#inline-toast-container.yt-live-chat-renderer,
+#reaction-control-panel-overlay,
+#show-more.yt-live-chat-item-list-renderer,
+#items > [is-deleted],
+#items #timestamp,
+#items #menu,
+#items #inline-action-button-container,
+#items #before-content-buttons,
+#items #leaderboard-button,
+#items #leaderboard-badge,
+#items #currency-img {
+  display: none !important;
+}
+
+yt-live-chat-renderer {
+  -webkit-mask-image: linear-gradient(to top, #000 62%, transparent 98%);
+  mask-image: linear-gradient(to top, #000 62%, transparent 98%);
+}
+
+/* Messages gather at the bottom, even when there are only a few. */
+#item-scroller.yt-live-chat-item-list-renderer {
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+
+#item-offset.yt-live-chat-item-list-renderer {
+  flex: none !important;
+  margin-top: auto !important;
+  overflow: visible !important;
+}
+
+#items.yt-live-chat-item-list-renderer {
+  padding: 0 0 calc(12 * var(--u)) !important;
+}
+
+/* ---------- The branch line ---------- */
+
+yt-live-chat-renderer::before {
+  animation: flow 5.4s linear infinite;
+  background:
+    linear-gradient(to top, transparent, #ffffff) 0 0 / 100% 10% no-repeat,
+    linear-gradient(to top, #56d9ff, #9b7cff 45%, #6a72ff);
+  border-radius: calc(2 * var(--u));
+  bottom: 0;
+  box-shadow: 0 0 calc(12 * var(--u)) rgba(155, 124, 255, 0.75), 0 0 calc(2 * var(--u)) #05050b;
+  content: "";
+  left: calc(38 * var(--u));
+  position: absolute;
+  top: 0;
+  width: calc(4 * var(--u));
+}
+
+@keyframes flow {
+  from {
+    background-position: 0 115%, 0 0;
+  }
+
+  to {
+    background-position: 0 -15%, 0 0;
+  }
+}
+
+/* ---------- A message ---------- */
+
+#items > yt-live-chat-text-message-renderer,
+#items > yt-live-chat-paid-message-renderer,
+#items > yt-live-chat-membership-item-renderer {
+  --color: #9b7cff;
+  --lane: 0;
+  --node: calc((92 + var(--lane) * 26) * var(--u));
+
+  animation: leave 1.4s ease-in var(--keep) forwards;
+  background: transparent !important;
+  box-sizing: border-box !important;
+  color: #f6f6fc !important;
+  contain: none !important;
+  display: block !important;
+  font-family: "Vazirmatn", Tahoma, Arial, sans-serif !important;
+  margin: 0 !important;
+  min-height: calc(112 * var(--u)) !important;
+  overflow: visible !important;
+  padding: 0 calc(30 * var(--u)) calc(26 * var(--u)) calc((140 + var(--lane) * 26) * var(--u)) !important;
+  position: relative !important;
+  width: 100% !important;
+}
+
+/* Message IDs end in one of four letters, which gives each message a colour
+   that never changes, unlike its place in the list. */
+#items > yt-live-chat-text-message-renderer[id$="B"] {
+  --color: #56d9ff;
+  --lane: 1;
+}
+
+#items > yt-live-chat-text-message-renderer[id$="R"] {
+  --color: #ff7ab8;
+}
+
+#items > yt-live-chat-text-message-renderer[id$="n"] {
+  --color: #7dffb8;
+  --lane: 1;
+}
+
+#items > yt-live-chat-text-message-renderer[author-type="owner"] {
+  --color: #ffb86b;
+}
+
+#items > yt-live-chat-paid-message-renderer {
+  --color: #ffc857;
+}
+
+#items > yt-live-chat-membership-item-renderer {
+  --color: #5dffab;
+}
+
+@keyframes leave {
+  to {
+    filter: blur(6px);
+    opacity: 0;
+    transform: translateX(-60px);
+  }
+}
+
+/* The branch that leaves the line and merges back into it. */
+#items > yt-live-chat-text-message-renderer::before,
+#items > yt-live-chat-paid-message-renderer::before,
+#items > yt-live-chat-membership-item-renderer::before {
+  --branch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 150' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M2 146C2 112 56 122 56 75'/%3E%3Cpath opacity='.45' d='M56 75C56 28 2 38 2 4'/%3E%3C/g%3E%3C/svg%3E");
+
+  animation: branch 700ms ease-in-out backwards;
+  background: var(--color);
+  content: "";
+  height: calc(150 * var(--u));
+  left: calc(38 * var(--u));
+  -webkit-mask: var(--branch) 0 0 / 100% 100% no-repeat;
+  mask: var(--branch) 0 0 / 100% 100% no-repeat;
+  position: absolute;
+  top: calc(-42 * var(--u));
+  width: calc((56 + var(--lane) * 26) * var(--u));
+}
+
+@keyframes branch {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* The end of the message's own ID, as its commit hash. */
+#items > yt-live-chat-text-message-renderer::after,
+#items > yt-live-chat-paid-message-renderer::after,
+#items > yt-live-chat-membership-item-renderer::after {
+  animation: arrive 600ms cubic-bezier(0.16, 1, 0.3, 1) 600ms backwards;
+  color: #ffd479;
+  content: attr(id);
+  direction: rtl;
+  font: 600 calc(17 * var(--u)) / calc(30 * var(--u)) ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  left: calc((140 + var(--lane) * 26) * var(--u));
+  overflow: hidden;
+  position: absolute;
+  text-shadow: 0 0 calc(2 * var(--u)) #05050b, 0 0 calc(4 * var(--u)) #05050b;
+  text-transform: lowercase;
+  top: 0;
+  white-space: nowrap;
+  width: 7ch;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+}
+
+/* ---------- Avatar ---------- */
+
+#items #author-photo {
+  animation: land 800ms cubic-bezier(0.34, 1.5, 0.5, 1) 500ms backwards;
+  background: linear-gradient(140deg, #ffffff, var(--color) 40%) !important;
+  border-radius: 0 !important;
+  -webkit-clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  height: calc(66 * var(--u)) !important;
+  left: calc(var(--node) - 28.5 * var(--u)) !important;
+  margin: 0 !important;
+  position: absolute !important;
+  top: 0 !important;
+  width: calc(57 * var(--u)) !important;
+}
+
+#items #author-photo img {
+  border-radius: 0 !important;
+  -webkit-clip-path: inherit;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  height: calc(100% - 6 * var(--u)) !important;
+  left: calc(3 * var(--u)) !important;
+  object-fit: cover !important;
+  position: absolute !important;
+  top: calc(3 * var(--u)) !important;
+  width: calc(100% - 6 * var(--u)) !important;
+}
+
+@keyframes land {
+  from {
+    transform: perspective(400px) rotateY(-180deg) scale(0);
+  }
+}
+
+/* ---------- Text ---------- */
+
+/* Wrappers that only get in the way of the layout. */
+#items > * > #card,
+#items > * > #card > #header,
+#items #header-content,
+#items #header-content-primary-column,
+#items #header-content-inner-column,
+#items #single-line,
+#items #author-name-chip,
+#items #purchase-amount-column,
+#items #message-container,
+#items > * > #card > #content,
+#items > yt-live-chat-text-message-renderer > #content {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  display: block !important;
+  font-size: 0 !important; /* YouTube leaves invisible characters between elements */
+  line-height: 0 !important;
+  margin: 0 !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+  padding: 0 !important;
+  position: static !important;
+  width: auto !important;
+}
+
+#items yt-live-chat-author-chip {
+  align-items: center !important;
+  animation: arrive 600ms cubic-bezier(0.16, 1, 0.3, 1) 600ms backwards;
+  display: flex !important;
+  height: calc(30 * var(--u)) !important;
+  margin: 0 0 0 calc(84 * var(--u)) !important;
+  max-width: none !important;
+}
+
+#items #author-name {
+  background: transparent !important;
+  color: var(--color) !important;
+  font: 700 calc(21 * var(--u)) / 1.4 "Vazirmatn", Tahoma, Arial, sans-serif !important;
+  padding: 0 !important;
+  text-shadow:
+    0 0 calc(2 * var(--u)) #05050b,
+    0 0 calc(3 * var(--u)) #05050b,
+    0 calc(1 * var(--u)) calc(5 * var(--u)) rgba(5, 5, 11, 0.95),
+    0 0 calc(14 * var(--u)) rgba(5, 5, 11, 0.8);
+}
+
+/* YouTube's badges become git refs. */
+#items #chat-badges,
+#items #chip-badges {
+  display: none !important;
+}
+
+#items > [author-type="owner"] yt-live-chat-author-chip::after,
+#items > [author-type="moderator"] yt-live-chat-author-chip::after,
+#items > [author-type="member"] yt-live-chat-author-chip::after {
+  color: #7dffb8;
+  content: "(tag: member)";
+  font: 600 calc(16 * var(--u)) / 1 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  margin-left: calc(12 * var(--u));
+  text-shadow: 0 0 calc(2 * var(--u)) #05050b, 0 0 calc(4 * var(--u)) #05050b;
+  white-space: nowrap;
+}
+
+#items > [author-type="owner"] yt-live-chat-author-chip::after {
+  content: "(HEAD \2192  owner)";
+}
+
+#items > [author-type="moderator"] yt-live-chat-author-chip::after {
+  content: "(tag: mod)";
+}
+
+#items #message {
+  --edge: linear-gradient(to right, #000 45%, transparent 55%);
+
+  animation: stream 1.6s ease-out 850ms backwards;
+  color: #f6f6fc !important;
+  display: block !important;
+  font: 700 calc(28 * var(--u)) / 1.45 "Vazirmatn", Tahoma, Arial, sans-serif !important;
+  /* Room for the outline, which the reveal mask would otherwise cut off. */
+  margin: calc(-2 * var(--u)) calc(-14 * var(--u)) !important;
+  -webkit-mask: var(--edge) 0 0 / 230% 100% no-repeat;
+  mask: var(--edge) 0 0 / 230% 100% no-repeat;
+  max-width: none !important;
+  overflow-wrap: anywhere;
+  padding: calc(6 * var(--u)) calc(14 * var(--u)) !important;
+  text-shadow:
+    0 0 calc(2 * var(--u)) #05050b,
+    0 0 calc(3 * var(--u)) #05050b,
+    0 calc(1 * var(--u)) calc(5 * var(--u)) rgba(5, 5, 11, 0.95),
+    0 0 calc(14 * var(--u)) rgba(5, 5, 11, 0.8);
+  width: fit-content !important;
+}
+
+#items #message:empty {
+  display: none !important;
+}
+
+/* The text streams in from the side it is read from. */
+@keyframes stream {
+  from {
+    color: var(--color);
+    -webkit-mask-position: 100% 0;
+    mask-position: 100% 0;
+  }
+}
+
+#items #message:dir(rtl) {
+  --edge: linear-gradient(to left, #000 45%, transparent 55%);
+
+  animation-name: stream-rtl;
+  -webkit-mask-position: 100% 0;
+  mask-position: 100% 0;
+}
+
+@keyframes stream-rtl {
+  from {
+    color: var(--color);
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+  }
+}
+
+#items #message img {
+  height: 1.3em !important;
+  margin: 0 0.1em !important;
+  vertical-align: -0.28em !important;
+  width: 1.3em !important;
+}
+
+/* ---------- Super Chats and new members ---------- */
+
+#items #purchase-amount,
+#items > yt-live-chat-membership-item-renderer #header-subtext {
+  animation: tag 600ms cubic-bezier(0.34, 1.5, 0.5, 1) 850ms backwards;
+  background: linear-gradient(100deg, #ffe08a, #ffb13d) !important;
+  -webkit-clip-path: polygon(12px 0, 100% 0, 100% 100%, 12px 100%, 0 50%);
+  clip-path: polygon(12px 0, 100% 0, 100% 100%, 12px 100%, 0 50%);
+  color: #231500 !important;
+  display: block !important;
+  font: 700 calc(20 * var(--u)) / 1.3 ui-monospace, "SF Mono", Menlo, Consolas, monospace !important;
+  margin: calc(5 * var(--u)) 0 !important;
+  padding: calc(5 * var(--u)) calc(16 * var(--u)) calc(5 * var(--u)) calc(24 * var(--u)) !important;
+  transform-origin: 0 50%;
+  width: fit-content !important;
+}
+
+#items > yt-live-chat-membership-item-renderer #header-subtext {
+  background: linear-gradient(100deg, #8dffc6, #2fd28a) !important;
+  color: #00210f !important;
+}
+
+#items #purchase-amount::before {
+  content: "release ";
+}
+
+#items > yt-live-chat-membership-item-renderer #header-subtext::before {
+  content: "merge: ";
+}
+
+@keyframes tag {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+}

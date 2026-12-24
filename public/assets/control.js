@@ -12,15 +12,19 @@
   const manualForm = document.querySelector("#manual-form");
   const manualInput = document.querySelector("#manual-input");
   const manualStatus = document.querySelector("#manual-status");
+  const chatForm = document.querySelector("#chat-form");
+  const chatLink = document.querySelector("#chat-link");
+  const chatSide = document.querySelector("#chat-side");
+  const chatStatus = document.querySelector("#chat-status");
+  const chatResult = document.querySelector("#chat-result");
+  const chatUrl = document.querySelector("#chat-url");
+  const popupUrl = document.querySelector("#popup-url");
   const fixtureItems = document.querySelector("#fixture-items");
   const addFixtureMessageButton = document.querySelector("#add-fixture-message");
 
   overlayInput.value = `${window.location.origin}/overlay`;
 
-  copyOverlayButton.addEventListener("click", async () => {
-    await navigator.clipboard.writeText(overlayInput.value);
-    flashButton(copyOverlayButton, "Copied");
-  });
+  copyOnClick(copyOverlayButton, () => overlayInput.value);
 
   openOverlayButton.addEventListener("click", () => {
     window.open(overlayInput.value, "live-comment-overlay", "width=1280,height=720");
@@ -57,6 +61,7 @@
     }
   });
 
+  initChatPanel();
   initFixturePanel();
 
   fetch("/api/comments/current")
@@ -76,7 +81,8 @@
     });
 
     if (!response.ok) {
-      throw new Error(`Request failed with ${response.status}`);
+      const problem = await response.json().catch(() => null);
+      throw new Error(problem?.error || `Request failed with ${response.status}`);
     }
 
     return response.json();
@@ -101,6 +107,53 @@
       setTimeout(connectWebSocket, 1000);
     });
     socket.addEventListener("error", () => setConnection("offline"));
+  }
+
+  function initChatPanel() {
+    let chatPath = "";
+
+    chatForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const submitButton = chatForm.querySelector("button[type=submit]");
+      submitButton.disabled = true;
+      chatResult.hidden = true;
+      setStatus(chatStatus, "Checking the chat…", false);
+      try {
+        ({ path: chatPath } = await postJson("/api/chat/connect", { url: chatLink.value }));
+        const videoId = new URLSearchParams(chatPath.split("?")[1]).get("v");
+        popupUrl.value = `https://www.youtube.com/live_chat?is_popout=1&v=${videoId}`;
+        showChatUrl();
+        chatResult.hidden = false;
+        setStatus(chatStatus, "Chat found. Add this URL to OBS as a browser source.", false);
+      } catch (error) {
+        setStatus(chatStatus, error.message, true);
+      } finally {
+        submitButton.disabled = false;
+      }
+    });
+    chatSide.addEventListener("change", showChatUrl);
+
+    copyOnClick(document.querySelector("#copy-chat"), () => chatUrl.value);
+    copyOnClick(document.querySelector("#copy-popup"), () => popupUrl.value);
+    copyOnClick(document.querySelector("#copy-chat-css"), async () => {
+      const response = await fetch("/assets/youtube-chat.css");
+      return response.text();
+    });
+    document.querySelector("#open-chat").addEventListener("click", () => openChat(chatUrl.value));
+    document.querySelector("#open-chat-demo").addEventListener("click", () => openChat(`/chat?demo=1${sideOption()}`));
+
+    function showChatUrl() {
+      chatUrl.value = `${window.location.origin}${chatPath}${sideOption()}`;
+    }
+
+    function sideOption() {
+      return chatSide.value === "right" ? "&side=right" : "";
+    }
+
+    function openChat(url) {
+      window.open(url, "live-chat-stream", "width=1280,height=720");
+    }
   }
 
   function initFixturePanel() {
@@ -197,8 +250,23 @@
   }
 
   function setManualStatus(message, isError) {
-    manualStatus.textContent = message;
-    manualStatus.classList.toggle("is-error", isError);
+    setStatus(manualStatus, message, isError);
+  }
+
+  function setStatus(line, message, isError) {
+    line.textContent = message;
+    line.classList.toggle("is-error", isError);
+  }
+
+  function copyOnClick(button, getText) {
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(await getText());
+        flashButton(button, "Copied");
+      } catch {
+        flashButton(button, "Copy failed");
+      }
+    });
   }
 
   function flashButton(button, text) {

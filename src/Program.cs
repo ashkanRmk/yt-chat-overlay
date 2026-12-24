@@ -35,6 +35,14 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 });
 
 builder.Services.AddSingleton<IOverlayHub, OverlayHub>();
+builder.Services.AddSingleton<ChatFeedHub>();
+builder.Services.AddSingleton<IYouTubeChatClient>(_ =>
+{
+    // One long-lived client; recycling connections keeps DNS changes from going unnoticed.
+    var http = new HttpClient(new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(5) });
+    YouTubeChatClient.Configure(http);
+    return new YouTubeChatClient(http);
+});
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddProblemDetails();
 builder.Services.AddCors(options => options.AddPolicy("overlay", policy => policy
@@ -60,6 +68,7 @@ app.UseOverlayStaticFiles(assetsDir, extensionDir);
 app.MapCommentEndpoints();
 app.MapPageEndpoints(publicDir);
 app.MapWebSocketEndpoint();
+app.MapChatEndpoints();
 
 Console.WriteLine($"Control page: http://127.0.0.1:{port}/");
 Console.WriteLine($"OBS overlay:  http://127.0.0.1:{port}/overlay");

@@ -1,8 +1,8 @@
 namespace LiveCommentOverlay;
 
 /// <summary>
-/// The two HTML pages served from <c>public/</c>: the operator control page (<c>/</c>) and the OBS
-/// overlay (<c>/overlay</c>). Served with <c>text/html; charset=utf-8</c> (the overlay is RTL/Persian)
+/// The HTML pages served from <c>public/</c>: the operator control page (<c>/</c>) and the two OBS
+/// sources, the comment overlay (<c>/overlay</c>) and the live chat stream (<c>/chat</c>). Served with <c>text/html; charset=utf-8</c> (the overlay is RTL/Persian)
 /// and <c>Cache-Control: no-store</c>.
 /// </summary>
 public static class PageEndpoints
@@ -14,6 +14,9 @@ public static class PageEndpoints
 
         endpoints.MapGet("/overlay", (HttpResponse response) =>
             ServeHtml(response, Path.Combine(publicDir, "overlay.html")));
+
+        endpoints.MapGet("/chat", (HttpResponse response) =>
+            ServeHtml(response, Path.Combine(publicDir, "chat.html")));
 
         return endpoints;
     }

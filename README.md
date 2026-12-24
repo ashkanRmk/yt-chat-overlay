@@ -8,11 +8,12 @@ A localhost tool for streamers: pick a message from YouTube Live chat and displa
 
 ## How it works
 
-The pieces only ever talk over `http://127.0.0.1:3000`. Nothing leaves the machine.
+The pieces only ever talk over `http://127.0.0.1:3000`. The only outside connection the server makes is to YouTube, to read a chat you ask it to stream.
 
 1. **Chrome extension** (`extension/`, MV3) is injected into `studio.youtube.com/live_chat*`. It adds a **Show** button to every chat row plus a floating **Clear** button, then `POST`s the selected comment to the local server. It never talks to the overlay directly.
 2. **Backend server** (`src/`) is a tiny .NET 10 minimal-API app on Kestrel. It sanitizes and stores exactly one `currentComment` in memory — the last one shown — serves the overlay/control pages and extension files, and broadcasts every show/clear to all connected clients over a WebSocket at `/ws` (new clients get the current comment on connect).
-3. **Overlay page** (`public/overlay.html`) is the OBS browser source; it connects to `/ws` and shows each comment on an animated card, with three.js effects. The **control page** (`public/index.html`) is the operator dashboard: live preview, Clear button, a manual-message box, and a "Test messages" fixture panel.
+3. **Overlay page** (`public/overlay.html`) is the OBS browser source; it connects to `/ws` and shows each comment on an animated card, with three.js effects. The **control page** (`public/index.html`) is the operator dashboard: live preview, Clear button, a manual-message box, the live chat stream setup, and a "Test messages" fixture panel.
+4. **Chat page** (`public/chat.html`) is an optional second OBS source that shows the whole live chat. The server reads the chat from YouTube while that page is open and passes messages on over `/ws/chat`.
 
 ## Screenshots
 
@@ -58,6 +59,27 @@ Add a Browser Source:
 
 Click `Show` on a regular YouTube text chat row to display it. Click another `Show` to replace it, or `Clear` to remove it. After updating the overlay files, refresh the source in OBS. If the 3D effects don't appear, check that browser source hardware acceleration is enabled in OBS's advanced settings.
 
+## Live Chat Stream
+
+To show the whole chat on stream instead of one picked comment, open the control page, paste your chat popup link into "Live chat stream" and click `Get OBS URL`. Add that URL in OBS as a second Browser Source, 1920 × 1080. The chat appears on a transparent background as a live git history: every message is a commit that branches off a glowing line, with its words streaming in. Super Chats become gold `release` tags and memberships green `merge` tags. Messages removed by moderators disappear from the stream too.
+
+![The live chat stream over a placeholder background](docs/screenshots/chat-stream.png)
+
+The URL belongs to one video, so get a new one for each stream. Add these to it if you like:
+
+| Option | Meaning |
+| --- | --- |
+| `side=right` | Put the chat on the right edge (default: left) |
+| `keep=120` | Seconds each message stays (default: `60`; `0` = until newer ones push it out) |
+
+`http://127.0.0.1:3000/chat?demo=1` plays sample messages, for setting up a scene without a live chat.
+
+The server reads the chat signed out, through the same undocumented endpoint as YouTube's popup, so it works only for chats that anyone can open, and a change at YouTube can break it.
+
+### YouTube's own popup with custom CSS
+
+`public/assets/youtube-chat.css` gives YouTube's original chat popup a similar look, and works in OBS without this app running. Add `https://www.youtube.com/live_chat?is_popout=1&v=VIDEO_ID` as a Browser Source, 800 × 1080, and paste the whole file into its Custom CSS box. The control page has copy buttons for both. The size and how long messages stay are set at the top of the file. Use the `www.youtube.com` address: the `studio.youtube.com` one asks OBS to sign in.
+
 ## Manual Messages
 
 The control page has a "Manual message" box: type any text and click `Show on Overlay`. Manual messages render on the overlay without the avatar and username, under a `>_` tab and in cyan instead of violet.
@@ -73,4 +95,4 @@ dotnet test   # backend: HTTP + WebSocket + sanitizer tests (needs .NET 10 SDK; 
 npm test      # client: extension tests (Node >= 22)
 ```
 
-The backend tests host the app in-memory with `WebApplicationFactory` and drive it over real HTTP/WebSocket. The Node tests cover the browser/extension code (`test/comment-extractor.test.js`, `test/decorator.test.js`) against hand-built fake DOM objects.
+The backend tests host the app in-memory with `WebApplicationFactory` and drive it over real HTTP/WebSocket. The Node tests cover the browser/extension code (`test/comment-extractor.test.js`, `test/decorator.test.js`, `test/overlay-text.test.js`) against hand-built fake DOM objects.

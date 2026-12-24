@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Live Chat Stream</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/assets/chat.css">
+    <script src="/assets/overlay-text.js" defer></script>
+    <script src="/assets/chat.js" defer></script>
+  </head>
+  <body>
+    <main class="stream" id="stream">
+      <div class="rail" id="rail" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="commits" id="commits"></div>
+    </main>
+
+    <template id="commit-template">
+      <article class="commit">
+        <svg class="branch" viewBox="0 0 120 150" aria-hidden="true">
+          <path class="branch-merge" pathLength="1"></path>
+          <path class="branch-out" pathLength="1"></path>
+        </svg>
+        <i class="spark" aria-hidden="true"></i>
+        <div class="node" aria-hidden="true">
+          <i class="node-ring"></i>
+          <div class="node-frame">
+            <div class="node-face"><span class="node-initials"></span></div>
+          </div>
+        </div>
+        <div class="body">
+          <header class="meta">
+            <span class="hash"></span>
+            <span class="author"></span>
+            <span class="ref" hidden></span>
+          </header>
+          <div class="release" hidden></div>
+          <div class="message" dir="auto"></div>
+        </div>
+      </article>
+    </template>
+  </body>
+</html>

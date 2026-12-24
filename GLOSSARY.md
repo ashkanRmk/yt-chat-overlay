@@ -1,6 +1,6 @@
 # Live Comment Overlay
 
-A local tool that lets a streamer put one live chat message at a time on screen, over their video.
+A local tool that lets a streamer put live chat on screen, over their video: one chosen message at a time, or the whole chat as it happens.
 
 ## Language
 
@@ -15,6 +15,18 @@ _Avoid_: Announcement, manual comment
 **Overlay**:
 The transparent layer placed over the stream video, holding at most one **Card**.
 _Avoid_: Widget, screen
+
+**Chat stream**:
+A separate transparent layer that shows every message of a live chat as it arrives, drawn as a git history. Nobody picks its messages.
+_Avoid_: Chat box, chat overlay, feed
+
+**Commit**:
+One chat message in the **Chat stream**, branching off the **Rail**.
+_Avoid_: Row, bubble, card
+
+**Rail**:
+The glowing line that all **Commits** branch from.
+_Avoid_: Timeline, main branch
 
 **Card**:
 The on-screen presentation of the current **Comment** or **Manual message**, styled as a code editor window.
